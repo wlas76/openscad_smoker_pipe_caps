@@ -1,39 +1,38 @@
 # Smoker Pipe Caps
 
-Parametrische OpenSCAD-Modelle für 3D-druckbare Deckel eines dünnwandigen
-Edelstahlrohrs, das an einem Räucherofen montiert wird.
+Parametric OpenSCAD models for 3D-printable caps for a thin-walled stainless
+steel pipe mounted to a smoker.
 
-## Projektumfang
+## Project Scope
 
-Für dieses Projekt entstehen drei eigenständige OpenSCAD-Dateien. Jede Datei
-beschreibt einen separaten Deckel und wird in einem eigenen Chat konstruiert,
-parametrisiert und geprüft.
+This project will contain three independent OpenSCAD files. Each file defines
+a separate cap and will be designed, parameterized, and validated in its own
+dedicated chat.
 
-Die konkreten Dateinamen, Abmessungen und Varianten werden ergänzt, sobald die
-jeweiligen Konstruktionen festgelegt sind.
+The exact filenames, dimensions, and variants will be added as the individual
+designs are defined.
 
-## Konstruktionsziele
+## Design Goals
 
-- passgenaue Aufnahme für das dünnwandige Edelstahlrohr
-- parametrische Maße, damit Rohr- und Drucktoleranzen einfach angepasst werden können
-- für den FDM-3D-Druck geeignete Geometrie
-- klare Trennung der drei Deckelvarianten in eigene `.scad`-Dateien
+- provide a precise fit for the thin-walled stainless steel pipe
+- use parametric dimensions so pipe and printing tolerances can be adjusted easily
+- provide geometry suitable for FDM 3D printing
+- keep the three cap variants in separate `.scad` files
 
-## Verwendung
+## Usage
 
-1. Die gewünschte `.scad`-Datei in [OpenSCAD](https://openscad.org/) öffnen.
-2. Maße und Drucktoleranzen im Parameterbereich prüfen bzw. anpassen.
-3. Mit **F6** rendern und das Modell auf Passung und Druckbarkeit prüfen.
-4. Das Modell als STL exportieren und im Slicer für den 3D-Druck vorbereiten.
+1. Open the desired `.scad` file in [OpenSCAD](https://openscad.org/).
+2. Review and adjust the dimensions and printing tolerances in the parameter section.
+3. Render the model with **F6** and check fit and printability.
+4. Export the model as an STL file and prepare it for 3D printing in the slicer.
 
-## Hinweise zum 3D-Druck
+## 3D Printing Notes
 
-Die endgültige Ausrichtung, Schichthöhe, Wandstärke und das Material hängen von
-der jeweiligen Deckelvariante und dem verwendeten Drucker ab. Vor dem Druck
-des vollständigen Bauteils sollte die Passung mit einem kleinen Teststück
-überprüft werden.
+The final orientation, layer height, wall thickness, and material depend on the
+specific cap variant and printer. Before printing the complete part, verify the
+fit with a small test piece.
 
 ## Status
 
-Das Projekt befindet sich im Aufbau. Die drei Deckel werden schrittweise in
-separaten Konstruktions-Chats ergänzt.
+The project is under development. The three caps will be added step by step in
+separate design chats.
