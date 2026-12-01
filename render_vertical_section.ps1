@@ -29,13 +29,13 @@ $graphics.Clear($background)
 
 # Current smoker_pipe_cap.scad parameters, in millimeters.
 $pipeInnerDiameter = 100.0
-$capWall = 5.0
+$capWall = 8.0
 $flangeDiameter = 112.0
 $flangeThickness = 5.0
 $edgeChamfer = 0.8
 $skirtLength = 30.0
 $skirtOuterDiameter = 99.2
-$skirtInnerDiameter = 89.2
+$skirtInnerDiameter = 83.2
 $sealOuterDiameter = 100.8
 $sealBeadRadius = 3.5
 $sealBeadCenterRadius = 46.9
@@ -214,7 +214,9 @@ function VerticalArrowHead([double]$x, [double]$z, [double]$direction) {
     $graphics.DrawLine($penDimension, (P $x $z), (P ($x + $size) ($z + $direction * 5.0)))
 }
 
-function HorizontalDimension([double]$x1, [double]$x2, [double]$z, [string]$label) {
+function HorizontalDimension([double]$x1, [double]$x2, [double]$z, [string]$label, [double]$referenceZ) {
+    $graphics.DrawLine($penDimensionDash, (P $x1 $referenceZ), (P $x1 ($z + 1)))
+    $graphics.DrawLine($penDimensionDash, (P $x2 $referenceZ), (P $x2 ($z + 1)))
     $graphics.DrawLine($penDimension, (P $x1 $z), (P $x2 $z))
     HorizontalArrowHead $x1 $z 1
     HorizontalArrowHead $x2 $z -1
@@ -235,12 +237,16 @@ function VerticalDimension([double]$z1, [double]$z2, [double]$x, [string]$label)
 $brushDimension = [System.Drawing.SolidBrush]::new($dimension)
 
 # Dimensions and callouts.
-HorizontalDimension (-$pipeInnerDiameter / 2) ($pipeInnerDiameter / 2) 40 '100 mm pipe ID'
-HorizontalDimension (-$sealOuterDiameter / 2) ($sealOuterDiameter / 2) 44 '100.8 mm TPU bead'
-HorizontalDimension (-$flangeDiameter / 2) ($flangeDiameter / 2) -8 '112 mm flange'
+HorizontalDimension (-$skirtInnerDiameter / 2) ($skirtInnerDiameter / 2) 40 'Dia 83.2 mm - skirt bore' $bodyTop
+HorizontalDimension (-$sealBeamInnerRadius) $sealBeamInnerRadius 45 'Dia 94.8 mm - TPU insert inner' ($sealLowerZ + $sealBeamHeight / 2)
+HorizontalDimension (-$pocketInnerRadius) $pocketInnerRadius 50 'Dia 95.2 mm - pocket back' ($sealLowerZ + $pocketHeight / 2)
+HorizontalDimension (-$skirtOuterDiameter / 2) ($skirtOuterDiameter / 2) 55 'Dia 99.2 mm - PETG skirt outer' $bodyTop
+HorizontalDimension (-$pipeInnerDiameter / 2) ($pipeInnerDiameter / 2) 60 'Dia 100.0 mm - pipe inner (reference)' $pipeTop
+HorizontalDimension (-$sealOuterDiameter / 2) ($sealOuterDiameter / 2) 65 'Dia 100.8 mm - TPU seal outer' $sealLowerZ
+HorizontalDimension (-$flangeDiameter / 2) ($flangeDiameter / 2) -8 'Dia 112.0 mm - flange outer' $flangeThickness
 VerticalDimension $flangeThickness $bodyTop -70 '30 mm skirt'
 $graphics.DrawString('PETG body', $fontSmallBold, $brushInk, (X 51), (Y 17))
-$graphics.DrawString('5 mm wall', $fontSmall, $brushInk, (X 51), (Y 14.5))
+$graphics.DrawString('8 mm wall', $fontSmall, $brushInk, (X 51), (Y 14.5))
 $graphics.DrawString('TPU seals', $fontSmallBold, $brushInk, (X 52), (Y 27))
 $graphics.DrawString('6 mm high / 2 mm deep insert', $fontSmall, $brushInk, (X 52), (Y 24.5))
 $graphics.DrawString('Pipe inner wall reference', $fontSmall, $brushMuted, (X 51), (Y 35))

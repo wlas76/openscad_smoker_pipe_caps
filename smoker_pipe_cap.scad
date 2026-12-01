@@ -24,7 +24,7 @@ pipe_inner_diameter = 100.0;
 pipe_clearance_radial = 0.40;
 
 // Nominal PETG wall, floor, and flange thicknesses (mm).
-cap_wall = 5.0;
+cap_wall = 8.0;
 cap_floor_thickness = 5.0;
 flange_diameter = 112.0;
 flange_thickness = 5.0;
