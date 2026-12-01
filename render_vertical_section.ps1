@@ -32,6 +32,7 @@ $pipeInnerDiameter = 100.0
 $capWall = 5.0
 $flangeDiameter = 112.0
 $flangeThickness = 5.0
+$edgeChamfer = 0.8
 $skirtLength = 30.0
 $skirtOuterDiameter = 99.2
 $skirtInnerDiameter = 89.2
@@ -89,8 +90,15 @@ $flangeLeft = X (-$flangeDiameter / 2)
 $flangeTop = Y $flangeThickness
 $flangeWidth = $flangeDiameter * $scale
 $flangeHeight = $flangeThickness * $scale
-$graphics.FillRectangle($brushPetg, $flangeLeft, $flangeTop, $flangeWidth, $flangeHeight)
-$graphics.DrawRectangle($penEdge, $flangeLeft, $flangeTop, $flangeWidth, $flangeHeight)
+$flangeR = $flangeDiameter / 2
+$flangePoints = [System.Drawing.PointF[]]@(
+    (P (-$flangeR + $edgeChamfer) 0), (P ($flangeR - $edgeChamfer) 0),
+    (P $flangeR $edgeChamfer), (P $flangeR ($flangeThickness - $edgeChamfer)),
+    (P ($flangeR - $edgeChamfer) $flangeThickness), (P (-$flangeR + $edgeChamfer) $flangeThickness),
+    (P (-$flangeR) ($flangeThickness - $edgeChamfer)), (P (-$flangeR) $edgeChamfer)
+)
+$graphics.FillPolygon($brushPetg, $flangePoints)
+$graphics.DrawPolygon($penEdge, $flangePoints)
 
 $outerR = $skirtOuterDiameter / 2
 $innerR = $skirtInnerDiameter / 2
@@ -103,9 +111,14 @@ function DrawBodySide([double]$side) {
     $bottom = Y $flangeThickness
     $width = [Math]::Abs($xOuter - $xInner)
     $left = [Math]::Min($xOuter, $xInner)
-    $graphics.FillRectangle($brushPetg, $left, $top, $width, $bottom - $top)
-    $graphics.DrawLine($penEdge, (P ($side * $outerR) $flangeThickness), (P ($side * $outerR) $bodyTop))
-    $graphics.DrawLine($penEdge, (P ($side * $innerR) $flangeThickness), (P ($side * $innerR) $bodyTop))
+    $wallPoints = [System.Drawing.PointF[]]@(
+        (P ($side * $innerR) $flangeThickness), (P ($side * $outerR) $flangeThickness),
+        (P ($side * $outerR) ($bodyTop - $edgeChamfer)), (P ($side * ($outerR - $edgeChamfer)) $bodyTop),
+        (P ($side * ($innerR + $edgeChamfer)) $bodyTop), (P ($side * $innerR) ($bodyTop - $edgeChamfer))
+    )
+    $graphics.FillPolygon($brushPetg, $wallPoints)
+    $graphics.DrawLines($penEdge, [System.Drawing.PointF[]]$wallPoints[1..5])
+    $graphics.DrawLine($penEdge, $wallPoints[5], $wallPoints[0])
 }
 
 DrawBodySide -side -1

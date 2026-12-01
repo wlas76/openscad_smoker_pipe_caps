@@ -50,6 +50,11 @@ long-term compression recovery.
 The PETG body uses a 0.40 mm radial insertion clearance from the 100 mm pipe ID.
 The PETG side wall, flange, and floor are each nominally 5 mm thick. These
 dimensions are exposed as independent parameters in the SCAD file.
+The exposed upper and lower flange rim and both edges of the skirt opening
+have 0.8 mm chamfers at 45 degrees to the horizontal. The `edge_chamfer`
+parameter controls both the radial and axial setback. The seal pockets and
+curved rib profiles retain their functional shapes. Check the chamfered lip
+and flange in the slicer preview and validate the printed fit.
 The TPU seal beads have a nominal 100.8 mm outside diameter and therefore
 provide 0.40 mm radial compression against the pipe. The outer TPU bead is
 spherical in section with a 3.5 mm radius. Behind the bead, TPU transitions to

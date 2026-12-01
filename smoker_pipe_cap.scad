@@ -29,6 +29,7 @@ cap_floor_thickness = 5.0;
 flange_diameter = 112.0;
 flange_thickness = 5.0;
 skirt_length = 30.0;
+edge_chamfer = 0.8; // Equal radial and axial setbacks: 45 degrees.
 
 skirt_outer_diameter = pipe_inner_diameter - 2 * pipe_clearance_radial;
 skirt_inner_diameter = skirt_outer_diameter - 2 * cap_wall;
@@ -81,6 +82,11 @@ assert(cap_floor_thickness > 0 && flange_thickness > 0 &&
 assert(skirt_outer_diameter < pipe_inner_diameter,
        "The PETG skirt must be smaller than the pipe inner diameter.");
 assert(skirt_inner_diameter > 0, "The PETG wall is too thick for the skirt.");
+assert(edge_chamfer > 0 && 2 * edge_chamfer < min(cap_wall, flange_thickness) &&
+       flange_diameter / 2 - skirt_outer_diameter / 2 > edge_chamfer &&
+       seal_lower_z + max(pocket_height / 2, seal_bead_radius) <
+           flange_thickness + skirt_length - edge_chamfer,
+       "Chamfers must fit the wall and flange and clear the upper seal.");
 assert(rib_count >= 3 && rib_count == floor(rib_count), "Use at least three radial ribs.");
 assert(rib_thickness >= 0.8 && rib_thickness < skirt_inner_diameter / 2,
        "Rib thickness must fit the cavity and be at least two nominal nozzle widths.");
@@ -154,9 +160,25 @@ module cap_body() {
 
         seal_pocket(seal_upper_z);
         seal_pocket(seal_lower_z);
+        exposed_edge_chamfers();
     }
     radial_floor_ribs();
     }
+}
+
+module exposed_edge_chamfers() {
+    flange_r = flange_diameter / 2;
+    inner_r = skirt_inner_diameter / 2;
+    outer_r = skirt_outer_diameter / 2;
+    top_z = flange_thickness + skirt_length;
+    // Triangular revolved cutters at the flange rim and both skirt lip edges.
+    rotate_extrude(convexity = 10)
+        for (profile = [
+            [[flange_r-edge_chamfer,0],[flange_r,edge_chamfer],[flange_r,0]],
+            [[flange_r-edge_chamfer,flange_thickness],[flange_r,flange_thickness-edge_chamfer],[flange_r,flange_thickness]],
+            [[outer_r-edge_chamfer,top_z],[outer_r,top_z-edge_chamfer],[outer_r,top_z]],
+            [[inner_r+edge_chamfer,top_z],[inner_r,top_z-edge_chamfer],[inner_r,top_z]]
+        ]) polygon(points = profile);
 }
 
 module radial_floor_ribs() {
