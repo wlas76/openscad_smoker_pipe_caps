@@ -281,8 +281,8 @@ if (part == "assembly") {
     // at the embedded seal cores and remain independently selectable in a slicer
     // that supports multi-material object assignment.
     color("lightgray") cap_body();
-    color("orange") seal_upper();
-    color("orange") seal_lower();
+    color("black") seal_upper();
+    color("black") seal_lower();
 } else if (part == "body") {
     cap_body();
 } else if (part == "seal_upper") {
