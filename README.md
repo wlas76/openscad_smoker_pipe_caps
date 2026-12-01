@@ -11,7 +11,7 @@ multi-material print:
 ## Design Goals
 
 - provide a parametric fit for a 100 mm pipe inner diameter
-- use an 8 mm nominal PETG side wall and 5 mm floor and flange
+- use a 6 mm nominal PETG side wall and 5 mm floor and flange
 - provide two independently modeled TPU seals with spherical outer beads
 - reinforce the inside of the floor with eight curved radial PETG ribs
 - place rectangular TPU Beam Interlock inserts in rectangular PETG pockets
@@ -48,8 +48,8 @@ the Shore grade alone does not validate sealing, temperature resistance, or
 long-term compression recovery.
 
 The PETG body uses a 0.40 mm radial insertion clearance from the 100 mm pipe ID.
-The PETG side wall is nominally 8 mm thick, while the flange and floor are
-5 mm thick. The nominal skirt inner diameter is 83.2 mm. These dimensions are
+The PETG side wall is nominally 6 mm thick, while the flange and floor are
+5 mm thick. The nominal skirt inner diameter is 87.2 mm. These dimensions are
 exposed as independent parameters in the SCAD file.
 The exposed upper and lower flange rim and both edges of the skirt opening
 have 0.8 mm chamfers at 45 degrees to the horizontal. The `edge_chamfer`
@@ -61,7 +61,7 @@ provide 0.40 mm radial compression against the pipe. The outer TPU bead is
 spherical in section with a 3.5 mm radius. Behind the bead, TPU transitions to
 a 6 mm-high rectangular annular Beam Interlock insert with a nominal radial
 depth of 2.0 mm, reduced by 1.5 mm from the previous revision.
-The insert fits into a 6.4 mm-high rectangular pocket, leaving a 6.0 mm PETG
+The insert fits into a 6.4 mm-high rectangular pocket, leaving a 4.0 mm PETG
 back wall and 0.20 mm axial clearance on each side. The previous insert was
 10 mm high and the previous back wall was only 0.60 mm thick.
 Only the spherical crown outside the skirt is retained; the embedded TPU
