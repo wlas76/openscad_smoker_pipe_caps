@@ -28,25 +28,26 @@ $dimension = [System.Drawing.Color]::FromArgb(45, 105, 150)
 $graphics.Clear($background)
 
 # Current smoker_pipe_cap.scad parameters, in millimeters.
-$pipeInnerDiameter = 100.0
+$pipeInnerDiameter = 101.8
 $capWall = 6.0
-$flangeDiameter = 112.0
+$flangeDiameter = 113.8
 $flangeThickness = 5.0
 $edgeChamfer = 0.8
-$skirtLength = 30.0
-$skirtOuterDiameter = 99.2
-$skirtInnerDiameter = 87.2
-$sealOuterDiameter = 100.8
-$sealBeadRadius = 3.5
-$sealBeadCenterRadius = 46.9
+$skirtLength = 32.0
+$skirtOuterDiameter = 101.0
+$skirtInnerDiameter = 89.0
+$sealOuterDiameter = 102.6
 $sealBeamHeight = 6.0
-$pocketInnerRadius = 47.6
-$pocketOuterRadius = 49.8
+$pocketInnerRadius = 48.5
+$pocketOuterRadius = 50.7
 $pocketHeight = 6.4
-$sealBeamInnerRadius = 47.4
-$sealBeamOuterRadius = 49.6
-$sealUpperZ = 14.0
-$sealLowerZ = 28.0
+$sealBeamInnerRadius = 48.3
+$sealBeamOuterRadius = 50.5
+$sealBeadSagitta = $sealOuterDiameter / 2 - $sealBeamOuterRadius
+$sealBeadRadius = ([Math]::Pow($sealBeamHeight / 2, 2) + [Math]::Pow($sealBeadSagitta, 2)) / (2 * $sealBeadSagitta)
+$sealBeadCenterRadius = $sealOuterDiameter / 2 - $sealBeadRadius
+$sealUpperZ = 16.0
+$sealLowerZ = 30.0
 $ribCenterHeight = 3.0
 $ribWallHeight = 14.0
 
@@ -177,7 +178,7 @@ foreach ($zCenter in @($sealUpperZ, $sealLowerZ)) {
         $drawingState = $graphics.Save()
         $clipLeft = if ($side -lt 0) { X (-$sealOuterDiameter / 2 - 1) } else { X ($sealBeamOuterRadius - 0.02) }
         $clipRight = if ($side -lt 0) { X (-$sealBeamOuterRadius + 0.02) } else { X ($sealOuterDiameter / 2 + 1) }
-        $graphics.SetClip([System.Drawing.RectangleF]::new($clipLeft, $cy - $diameter / 2, $clipRight - $clipLeft, $diameter))
+        $graphics.SetClip([System.Drawing.RectangleF]::new($clipLeft, $cy - $sealBeamHeight * $scale / 2, $clipRight - $clipLeft, $sealBeamHeight * $scale))
         $graphics.FillEllipse($brushTpu, $cx - $diameter / 2, $cy - $diameter / 2, $diameter, $diameter)
         $graphics.DrawEllipse([System.Drawing.Pen]::new($tpuEdge, 1.5), $cx - $diameter / 2, $cy - $diameter / 2, $diameter, $diameter)
         $graphics.Restore($drawingState)
@@ -237,14 +238,14 @@ function VerticalDimension([double]$z1, [double]$z2, [double]$x, [string]$label)
 $brushDimension = [System.Drawing.SolidBrush]::new($dimension)
 
 # Dimensions and callouts.
-HorizontalDimension (-$skirtInnerDiameter / 2) ($skirtInnerDiameter / 2) 40 'Dia 87.2 mm - skirt bore' $bodyTop
-HorizontalDimension (-$sealBeamInnerRadius) $sealBeamInnerRadius 45 'Dia 94.8 mm - TPU insert inner' ($sealLowerZ + $sealBeamHeight / 2)
-HorizontalDimension (-$pocketInnerRadius) $pocketInnerRadius 50 'Dia 95.2 mm - pocket back' ($sealLowerZ + $pocketHeight / 2)
-HorizontalDimension (-$skirtOuterDiameter / 2) ($skirtOuterDiameter / 2) 55 'Dia 99.2 mm - PETG skirt outer' $bodyTop
-HorizontalDimension (-$pipeInnerDiameter / 2) ($pipeInnerDiameter / 2) 60 'Dia 100.0 mm - pipe inner (reference)' $pipeTop
-HorizontalDimension (-$sealOuterDiameter / 2) ($sealOuterDiameter / 2) 65 'Dia 100.8 mm - TPU seal outer' $sealLowerZ
-HorizontalDimension (-$flangeDiameter / 2) ($flangeDiameter / 2) -8 'Dia 112.0 mm - flange outer' $flangeThickness
-VerticalDimension $flangeThickness $bodyTop -70 '30 mm skirt'
+HorizontalDimension (-$skirtInnerDiameter / 2) ($skirtInnerDiameter / 2) 40 'Dia 89.0 mm - skirt bore' $bodyTop
+HorizontalDimension (-$sealBeamInnerRadius) $sealBeamInnerRadius 45 'Dia 96.6 mm - TPU insert inner' ($sealLowerZ + $sealBeamHeight / 2)
+HorizontalDimension (-$pocketInnerRadius) $pocketInnerRadius 50 'Dia 97.0 mm - pocket back' ($sealLowerZ + $pocketHeight / 2)
+HorizontalDimension (-$skirtOuterDiameter / 2) ($skirtOuterDiameter / 2) 55 'Dia 101.0 mm - PETG skirt outer' $bodyTop
+HorizontalDimension (-$pipeInnerDiameter / 2) ($pipeInnerDiameter / 2) 60 'Dia 101.8 mm - pipe inner (reference)' $pipeTop
+HorizontalDimension (-$sealOuterDiameter / 2) ($sealOuterDiameter / 2) 65 'Dia 102.6 mm - TPU seal outer' $sealLowerZ
+HorizontalDimension (-$flangeDiameter / 2) ($flangeDiameter / 2) -8 'Dia 113.8 mm - flange outer' $flangeThickness
+VerticalDimension $flangeThickness $bodyTop -70 '32 mm skirt'
 $graphics.DrawString('PETG body', $fontSmallBold, $brushInk, (X 51), (Y 17))
 $graphics.DrawString('6 mm wall', $fontSmall, $brushInk, (X 51), (Y 14.5))
 $graphics.DrawString('TPU seals', $fontSmallBold, $brushInk, (X 52), (Y 27))

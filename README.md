@@ -1,6 +1,6 @@
 # Smoker Pipe Cap
 
-Parametric OpenSCAD geometry for a simple cap for a pipe with a 100 mm inner
+Parametric OpenSCAD geometry for a simple cap for a pipe with a 101.8 mm inner
 diameter. The default assembly contains three separate solids for a dual-nozzle
 multi-material print:
 
@@ -10,7 +10,7 @@ multi-material print:
 
 ## Design Goals
 
-- provide a parametric fit for a 100 mm pipe inner diameter
+- provide a parametric fit for a 101.8 mm pipe inner diameter
 - use a 6 mm nominal PETG side wall and 5 mm floor and flange
 - provide two independently modeled TPU seals with spherical outer beads
 - reinforce the inside of the floor with eight curved radial PETG ribs
@@ -18,6 +18,9 @@ multi-material print:
 - keep the cap body and seals as separate top-level bodies for slicer material assignment
 
 ## Usage
+
+The existing `smoker_pipe_cap.3mf` and `smoker_pipe_cap_drawings.pdf` were
+generated for the previous 100.0 mm pipe and must be regenerated before use.
 
 1. Edit `smoker_pipe_cap.scad` as a text file; never control the OpenSCAD GUI directly.
 2. Review and adjust the dimensions and printing tolerances in the parameter section.
@@ -27,6 +30,34 @@ multi-material print:
 6. Set `part = "fit_coupon"` to export a compact radial fit test.
 
 ## 3D Printing Notes
+
+### Lower-cap fit test
+
+`smoker_pipe_cap_lower_test.scad` includes the main model and produces the
+lower cap section, cut halfway between the seal centers. It contains the
+lower TPU seal, the flange, a floor ring with an 80 mm central through-hole,
+and no ribs. Its PETG wall is half the main
+wall thickness (3 mm with the default parameters), so the pocket back wall is
+only 1 mm before slicer interlocking. The outside fit and seal shape remain
+the same as the main model, but the thinner back wall may flex differently.
+The opening reduces print time, so this test cannot assess whether the cap seals
+across the floor or retains pressure. The opening is controlled by
+`test_floor_hole_diameter`.
+
+Set `test_part` to `body` and `seal` to export the PETG and TPU meshes
+individually without moving their coordinates. Import them as parts of one
+object and assign their materials; configure `Use beam interlocking` and check
+its layer preview. Place the flat flange face on the bed; intended orientation is
+support-free, subject to slicer inspection of the pocket shoulder and seal
+crown. Print a coupon before the complete cap, then check insertion force,
+sealing contact, and TPU retention. Adjust `pipe_clearance_radial` and
+`seal_radial_interference` in the main model based on the physical test.
+
+`smoker_pipe_cap_lower_test.3mf` contains both parts in their shared position.
+It does not include printer profiles or filament assignments: assign the body
+to PETG and the seal to TPU in Bambu Studio before slicing.
+
+### Full cap
 
 The intended baseline is a Bambu Lab X2D with a 0.4 mm nozzle and 0.20 mm layer
 height. Print the cap with its flat flange face on the build plate. The seals
@@ -47,18 +78,22 @@ to its spool documentation. Verify the printed seal before changing hardness;
 the Shore grade alone does not validate sealing, temperature resistance, or
 long-term compression recovery.
 
-The PETG body uses a 0.40 mm radial insertion clearance from the 100 mm pipe ID.
+The PETG body uses a 0.40 mm radial insertion clearance from the 101.8 mm pipe ID.
 The PETG side wall is nominally 6 mm thick, while the flange and floor are
-5 mm thick. The nominal skirt inner diameter is 87.2 mm. These dimensions are
+5 mm thick. The nominal skirt inner diameter is 89.0 mm. These dimensions are
 exposed as independent parameters in the SCAD file.
+The skirt is 32 mm long, making the overall height 37 mm. Measured from the
+bottom of the flange, the lower and upper seal centers are at Z = 16 mm and
+Z = 30 mm respectively.
 The exposed upper and lower flange rim and both edges of the skirt opening
 have 0.8 mm chamfers at 45 degrees to the horizontal. The `edge_chamfer`
 parameter controls both the radial and axial setback. The seal pockets and
 curved rib profiles retain their functional shapes. Check the chamfered lip
 and flange in the slicer preview and validate the printed fit.
-The TPU seal beads have a nominal 100.8 mm outside diameter and therefore
+The TPU seal beads have a nominal 102.6 mm outside diameter and therefore
 provide 0.40 mm radial compression against the pipe. The outer TPU bead is
-spherical in section with a 3.5 mm radius. Behind the bead, TPU transitions to
+a circular arc across the full 6.0 mm insert height, with a nominal radius of
+6.025 mm and a 0.8 mm radial crown. Behind the bead, TPU transitions to
 a 6 mm-high rectangular annular Beam Interlock insert with a nominal radial
 depth of 2.0 mm, reduced by 1.5 mm from the previous revision.
 The insert fits into a 6.4 mm-high rectangular pocket, leaving a 4.0 mm PETG
@@ -66,7 +101,8 @@ back wall and 0.20 mm axial clearance on each side. The previous insert was
 10 mm high and the previous back wall was only 0.60 mm thick.
 Only the spherical crown outside the skirt is retained; the embedded TPU
 section is rectangular to match the reduced pocket without extra material
-overlap around a complete circle. The outside bead contour is unchanged.
+overlap around a complete circle. The crown meets the insert at its upper and
+lower outside edges, while retaining the specified maximum seal diameter.
 The pocket is open only toward the outside so that the spherical bead can seal
 against the pipe. A 0.20 mm radial overlap at the pocket back is intentional
 for the slicer's `Beam Interlock` method; confirm the resulting material map in
@@ -88,7 +124,7 @@ assigning PETG and TPU materials.
 
 The fit coupon should be printed first when the pipe, filament, or printer is
 not already calibrated. Adjust `pipe_clearance_radial`,
-`seal_outer_diameter`, `seal_bead_radius`, `seal_beam_depth`, `seal_beam_height`, and
+`seal_radial_interference`, `seal_beam_depth`, `seal_beam_height`, and
 `pocket_interlock_overlap` only after checking the printed coupon. A successful
 OpenSCAD render is not a physical fit, strength, or temperature validation.
 

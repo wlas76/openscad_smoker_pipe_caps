@@ -1,4 +1,4 @@
-// Parametric three-body cap for a pipe with a 100 mm inner diameter.
+// Parametric three-body cap for a pipe with a 101.8 mm inner diameter.
 //
 // The default assembly contains three independent solids:
 //   1. PETG cap body
@@ -14,21 +14,22 @@
 // ------------------------------
 
 part = "assembly"; // [assembly, body, seal_upper, seal_lower, fit_coupon]
+render_main = true; // Set false by derived models that include this file.
 $fn = 128;
 
 // ------------------------------
 // Functional dimensions (mm)
 // ------------------------------
 
-pipe_inner_diameter = 100.0;
+pipe_inner_diameter = 101.8;
 pipe_clearance_radial = 0.40;
 
 // Nominal PETG wall, floor, and flange thicknesses (mm).
 cap_wall = 6.0;
 cap_floor_thickness = 5.0;
-flange_diameter = 112.0;
+flange_diameter = pipe_inner_diameter + 12.0;
 flange_thickness = 5.0;
-skirt_length = 30.0;
+skirt_length = 32.0;
 edge_chamfer = 0.8; // Equal radial and axial setbacks: 45 degrees.
 
 skirt_outer_diameter = pipe_inner_diameter - 2 * pipe_clearance_radial;
@@ -44,15 +45,14 @@ rib_profile_segments = 32;
 rib_wall_overlap = 0.30;
 rib_floor_overlap = 0.20;
 
-seal_upper_z = 14.0;
-seal_lower_z = 28.0;
+seal_upper_z = 16.0;
+seal_lower_z = 30.0;
 
 // Each TPU seal consists of a continuous spherical bead and a rectangular
 // annular Beam Interlock insert. The insert fits into a rectangular pocket in
 // the PETG skirt; only the bead is intentionally exposed to the pipe.
-seal_outer_diameter = 100.8;
-seal_bead_radius = 3.50;
-seal_bead_center_radius = seal_outer_diameter / 2 - seal_bead_radius;
+seal_radial_interference = 0.4;
+seal_outer_diameter = pipe_inner_diameter + 2 * seal_radial_interference;
 // Approximate the marked pocket reduction: a shallow, shorter outer insert.
 seal_beam_depth = 2.00; // Radial depth below the outside skirt surface.
 seal_beam_height = 6.0;
@@ -65,6 +65,11 @@ pocket_outer_radius = skirt_outer_diameter / 2 + pocket_interlock_overlap;
 pocket_height = seal_beam_height + 2 * pocket_axial_clearance;
 seal_beam_inner_radius = pocket_inner_radius - pocket_interlock_overlap;
 seal_beam_outer_radius = skirt_outer_diameter / 2;
+// Circular arc through the insert's outer corners and the specified maximum
+// seal diameter. Arc height is the entire insert height in the axial direction.
+seal_bead_sagitta = seal_outer_diameter / 2 - seal_beam_outer_radius;
+seal_bead_radius = (pow(seal_beam_height / 2, 2) + pow(seal_bead_sagitta, 2)) / (2 * seal_bead_sagitta);
+seal_bead_center_radius = seal_outer_diameter / 2 - seal_bead_radius;
 
 // Fit-coupon dimensions. The coupon is exported only when selected.
 coupon_length = 12.0;
@@ -84,7 +89,7 @@ assert(skirt_outer_diameter < pipe_inner_diameter,
 assert(skirt_inner_diameter > 0, "The PETG wall is too thick for the skirt.");
 assert(edge_chamfer > 0 && 2 * edge_chamfer < min(cap_wall, flange_thickness) &&
        flange_diameter / 2 - skirt_outer_diameter / 2 > edge_chamfer &&
-       seal_lower_z + max(pocket_height / 2, seal_bead_radius) <
+       seal_lower_z + pocket_height / 2 <
            flange_thickness + skirt_length - edge_chamfer,
        "Chamfers must fit the wall and flange and clear the upper seal.");
 assert(rib_count >= 3 && rib_count == floor(rib_count), "Use at least three radial ribs.");
@@ -98,8 +103,9 @@ assert(rib_center_height > 0 && rib_wall_height >= rib_center_height &&
 assert(rib_wall_overlap > 0 && rib_wall_overlap < pocket_inner_wall &&
        rib_floor_overlap > 0 && rib_floor_overlap < cap_floor_thickness,
        "Ribs must overlap the wall and floor without reaching the seal pockets.");
-assert(seal_bead_radius > 0, "Seal bead radius must be positive.");
-assert(seal_outer_diameter > pipe_inner_diameter,
+assert(seal_bead_sagitta > 0 && seal_bead_sagitta < seal_beam_height / 2,
+       "Seal crown protrusion must be positive and less than half the insert height.");
+assert(seal_radial_interference > 0 && seal_outer_diameter > pipe_inner_diameter,
        "The seal must be larger than the pipe ID before compression.");
 assert(pocket_inner_wall > 0 && pocket_inner_wall < cap_wall,
        "The pocket must leave a positive PETG back wall.");
@@ -119,12 +125,9 @@ assert(seal_beam_outer_radius > seal_bead_center_radius - seal_bead_radius &&
 assert(seal_join_overlap > 0 && seal_join_overlap < seal_beam_depth &&
        abs(seal_beam_outer_radius - seal_join_overlap - seal_bead_center_radius) < seal_bead_radius,
        "The spherical crown must intersect the rectangular insert.");
-assert(seal_beam_height / 2 >= sqrt(pow(seal_bead_radius, 2) -
-       pow(seal_beam_outer_radius - seal_join_overlap - seal_bead_center_radius, 2)),
-       "The insert must cover the exposed crown height at the join.");
-assert(seal_upper_z > seal_bead_radius &&
-       seal_lower_z > seal_upper_z + 2 * seal_bead_radius &&
-       seal_lower_z < skirt_length + flange_thickness - seal_bead_radius,
+assert(seal_upper_z > seal_beam_height / 2 &&
+       seal_lower_z > seal_upper_z + seal_beam_height &&
+       seal_lower_z < skirt_length + flange_thickness - seal_beam_height / 2,
        "Seal positions must fit inside the skirt.");
 assert(seal_upper_z - pocket_height / 2 > max(flange_thickness, cap_floor_thickness) &&
        seal_lower_z - seal_upper_z > pocket_height &&
@@ -217,15 +220,14 @@ module seal_pocket(z_position) {
 }
 
 module spherical_seal_bead(z_position) {
-    // Keep the original exposed spherical crown. The embedded portion is
-    // rectangular so the smaller pocket does not create unintended TPU/PETG
-    // overlap around a complete circular bead section.
+    // Clip the circular arc to the full height of the rectangular insert.
+    // The overlap below the skirt surface fuses the crown to the TPU insert.
     rotate_extrude(convexity = 10)
         intersection() {
             translate([seal_bead_center_radius, z_position])
                 circle(r = seal_bead_radius);
-            translate([seal_beam_outer_radius - seal_join_overlap, z_position - seal_bead_radius])
-                square([2 * seal_bead_radius + seal_join_overlap, 2 * seal_bead_radius]);
+            translate([seal_beam_outer_radius - seal_join_overlap, z_position - seal_beam_height / 2])
+                square([seal_bead_sagitta + 2 * seal_join_overlap, seal_beam_height]);
         }
 }
 
@@ -276,6 +278,7 @@ module fit_coupon() {
 // Export selector
 // ------------------------------
 
+if (render_main) {
 if (part == "assembly") {
     // Keep these as separate top-level calls. They intentionally interlock
     // at the embedded seal cores and remain independently selectable in a slicer
@@ -293,4 +296,5 @@ if (part == "assembly") {
     fit_coupon();
 } else {
     assert(false, "Unknown part selector.");
+}
 }
