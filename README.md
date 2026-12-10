@@ -152,3 +152,15 @@ the transition into the thickened center annulus. Validate the 102.3 mm
 starting bore on a coupon before printing the complete cap; adjust
 `pipe_clearance_radial` for the actual pipe surface, printer, material, and
 print orientation.
+
+The cap also includes a raised hexagonal nut socket on the reinforced center.
+The attached 32.00 mm measurement is interpreted as the nut's across-flats
+dimension. The default socket uses 0.30 mm radial clearance per flat, an
+inner across-flats dimension of 32.60 mm, and a 5.00 mm height above the
+reinforced center surface. The reinforced center diameter is 41.0 mm. The
+socket is a full-surface circular boss across this area with a hexagonal nut
+pocket, not a thin hexagonal outer contour. Set `part` to `nut_socket_coupon`
+to print a quarter-section fit test before printing the complete cap. Confirm
+that the metal nut seats fully, does not rotate unintentionally, and does not
+crack or split the PETG wall; adjust `nut_socket_clearance` only after a
+physical test with the actual nut and print profile.
