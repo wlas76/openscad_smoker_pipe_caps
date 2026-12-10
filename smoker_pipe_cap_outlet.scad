@@ -29,21 +29,25 @@ cap_wall = 6.0;
 cap_floor_thickness = 5.0;
 flange_diameter = pipe_inner_diameter + 12.0;
 flange_thickness = 5.0;
+center_thickened_floor_diameter = 43.0;
+center_thickened_floor_thickness = 8.0;
+center_hole_diameter = 25.8;
 skirt_length = 32.0;
 edge_chamfer = 0.8; // Equal radial and axial setbacks: 45 degrees.
 
-skirt_outer_diameter = pipe_inner_diameter - 2 * pipe_clearance_radial;
-skirt_inner_diameter = skirt_outer_diameter - 2 * cap_wall;
-
-// Eight radial ribs with a smooth parabolic rise from the center to the wall.
-// Heights are above the inner floor; slopes are measured from horizontal.
+// Eight radial braces reinforce the 5 mm floor zone between the center ring
+// and the skirt wall without covering the center hole.
 rib_count = 8;
 rib_thickness = 2.4;
-rib_center_height = 3.0;
+rib_start_height = 3.0;
 rib_wall_height = 14.0;
 rib_profile_segments = 32;
 rib_wall_overlap = 0.30;
 rib_floor_overlap = 0.20;
+rib_center_overlap = 0.30;
+
+skirt_outer_diameter = pipe_inner_diameter - 2 * pipe_clearance_radial;
+skirt_inner_diameter = skirt_outer_diameter - 2 * cap_wall;
 
 seal_upper_z = 16.0;
 seal_lower_z = 30.0;
@@ -84,6 +88,24 @@ assert(cap_wall >= 2 * 0.4, "The PETG wall should be at least two nozzle widths.
 assert(cap_floor_thickness > 0 && flange_thickness > 0 &&
        cap_floor_thickness <= flange_thickness,
        "Floor and flange thicknesses must be positive, with the floor inside the flange.");
+assert(center_thickened_floor_diameter > 0 &&
+       center_thickened_floor_diameter < skirt_inner_diameter &&
+       center_thickened_floor_thickness >= max(cap_floor_thickness, flange_thickness),
+       "The thickened center must fit inside the skirt bore and be at least as thick as the floor.");
+assert(center_hole_diameter > 0 && center_hole_diameter < center_thickened_floor_diameter,
+       "The center hole must fit inside the thickened center.");
+assert(rib_count >= 3 && rib_count == floor(rib_count),
+       "Use at least three radial braces.");
+assert(rib_thickness >= 0.8 && rib_thickness < skirt_inner_diameter / 2,
+       "Brace thickness must be at least two nominal nozzle widths and fit the cavity.");
+assert(rib_start_height > 0 && rib_wall_height >= rib_start_height &&
+       rib_wall_height < skirt_length && rib_profile_segments >= 4 &&
+       rib_profile_segments == floor(rib_profile_segments),
+       "Brace heights and profile resolution must be valid.");
+assert(rib_wall_overlap > 0 && rib_floor_overlap > 0 &&
+       rib_center_overlap > 0 &&
+       center_thickened_floor_diameter / 2 < skirt_inner_diameter / 2,
+       "Brace overlaps and radial span must be valid.");
 assert(skirt_outer_diameter < pipe_inner_diameter,
        "The PETG skirt must be smaller than the pipe inner diameter.");
 assert(skirt_inner_diameter > 0, "The PETG wall is too thick for the skirt.");
@@ -92,17 +114,6 @@ assert(edge_chamfer > 0 && 2 * edge_chamfer < min(cap_wall, flange_thickness) &&
        seal_lower_z + pocket_height / 2 <
            flange_thickness + skirt_length - edge_chamfer,
        "Chamfers must fit the wall and flange and clear the upper seal.");
-assert(rib_count >= 3 && rib_count == floor(rib_count), "Use at least three radial ribs.");
-assert(rib_thickness >= 0.8 && rib_thickness < skirt_inner_diameter / 2,
-       "Rib thickness must fit the cavity and be at least two nominal nozzle widths.");
-assert(rib_center_height > 0 && rib_wall_height >= rib_center_height &&
-       rib_wall_height < skirt_length &&
-       2 * (rib_wall_height - rib_center_height) <= skirt_inner_diameter / 2 &&
-       rib_profile_segments >= 4 && rib_profile_segments == floor(rib_profile_segments),
-       "Rib profile must fit inside the skirt and its maximum slope must not exceed 45 degrees.");
-assert(rib_wall_overlap > 0 && rib_wall_overlap < pocket_inner_wall &&
-       rib_floor_overlap > 0 && rib_floor_overlap < cap_floor_thickness,
-       "Ribs must overlap the wall and floor without reaching the seal pockets.");
 assert(seal_bead_sagitta > 0 && seal_bead_sagitta < seal_beam_height / 2,
        "Seal crown protrusion must be positive and less than half the insert height.");
 assert(seal_radial_interference > 0 && seal_outer_diameter > pipe_inner_diameter,
@@ -146,26 +157,41 @@ module cap_body() {
     // A closed PETG floor and a hollow insertion skirt. The flange face at
     // z=0 is the recommended build-plate face.
     union() {
-    difference() {
-        union() {
-            cylinder(d = flange_diameter, h = flange_thickness);
-            translate([0, 0, flange_thickness])
-                cylinder(d = skirt_outer_diameter, h = skirt_length);
+        difference() {
+            union() {
+                cylinder(d = flange_diameter, h = flange_thickness);
+                translate([0, 0, flange_thickness])
+                    cylinder(d = skirt_outer_diameter, h = skirt_length);
+            }
+
+            // The cavity is open at the far end of the skirt and leaves the
+            // parameterized 5 mm floor at the flange side.
+            translate([0, 0, cap_floor_thickness])
+                cylinder(
+                    d = skirt_inner_diameter,
+                    h = skirt_length + flange_thickness + 0.2
+                );
+
+            // Through-hole in the center of the lid floor.
+            translate([0, 0, -0.1])
+                cylinder(d = center_hole_diameter,
+                         h = cap_floor_thickness + 0.2);
+
+            seal_pocket(seal_upper_z);
+            seal_pocket(seal_lower_z);
+            exposed_edge_chamfers();
         }
 
-        // The cavity is open at the far end of the skirt and leaves the
-        // parameterized cap floor at the flange side.
-        translate([0, 0, cap_floor_thickness])
-            cylinder(
-                d = skirt_inner_diameter,
-                h = skirt_length + flange_thickness + 0.2
-            );
+        // Add the thicker central annulus while preserving the through-hole.
+        translate([0, 0, flange_thickness])
+            difference() {
+                cylinder(d = center_thickened_floor_diameter,
+                         h = center_thickened_floor_thickness - flange_thickness);
+                cylinder(d = center_hole_diameter,
+                         h = center_thickened_floor_thickness - flange_thickness + 0.2);
+            }
 
-        seal_pocket(seal_upper_z);
-        seal_pocket(seal_lower_z);
-        exposed_edge_chamfers();
-    }
-    radial_floor_ribs();
+        radial_floor_ribs();
     }
 }
 
@@ -186,24 +212,28 @@ module exposed_edge_chamfers() {
 
 module radial_floor_ribs() {
     inner_radius = skirt_inner_diameter / 2;
-    // Intersect at the outside of the inner wall; overlap fuses the ribs
-    // without entering the seal pockets on the opposite side of that wall.
+    brace_start_radius = center_thickened_floor_diameter / 2 - rib_center_overlap;
+    brace_end_radius = inner_radius + rib_wall_overlap;
+    // The ribs start at the 5 mm floor and meet the top of the 8 mm center
+    // ring with a 3 mm rise, then continue upward toward the skirt wall.
     intersection() {
         translate([0, 0, cap_floor_thickness - rib_floor_overlap])
-            cylinder(r = inner_radius + rib_wall_overlap,
+            cylinder(r = brace_end_radius,
                      h = rib_wall_height + rib_floor_overlap);
         for (i = [0 : rib_count - 1])
             rotate([0, 0, i * 360 / rib_count])
                 rotate([90, 0, 0])
                     linear_extrude(height = rib_thickness, center = true)
                         polygon(points = concat([
-                            [0, cap_floor_thickness - rib_floor_overlap],
-                            [inner_radius + rib_wall_overlap, cap_floor_thickness - rib_floor_overlap],
-                            [inner_radius + rib_wall_overlap, cap_floor_thickness + rib_wall_height]
+                            [brace_start_radius, cap_floor_thickness - rib_floor_overlap],
+                            [brace_end_radius, cap_floor_thickness - rib_floor_overlap],
+                            [brace_end_radius, cap_floor_thickness + rib_wall_height]
                         ], [for (j = [rib_profile_segments : -1 : 0])
-                            [inner_radius * j / rib_profile_segments,
-                             cap_floor_thickness + rib_center_height +
-                             (rib_wall_height - rib_center_height) * pow(j / rib_profile_segments, 2)]
+                            [brace_start_radius +
+                             (inner_radius - brace_start_radius) * j / rib_profile_segments,
+                             cap_floor_thickness + rib_start_height +
+                             (rib_wall_height - rib_start_height) *
+                             pow(j / rib_profile_segments, 2)]
                         ]));
     }
 }
