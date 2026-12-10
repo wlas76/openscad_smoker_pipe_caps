@@ -9,7 +9,7 @@
 // Export and display configuration
 // ------------------------------
 
-part = "cap"; // [cap, fit_coupon, nut_socket_coupon]
+part = "cap"; // [cap, fit_coupon, nut_socket_coupon, xz_section]
 render_main = true; // Set false by derived models that include this file.
 $fn = 128;
 
@@ -26,17 +26,15 @@ cap_floor_thickness = 5.0;
 flange_thickness = 5.0;
 flange_overhang_radial = 6.0;
 body_overlap = 0.20; // Overlap between flange and skirt to keep one body.
-center_thickened_floor_diameter = 41.0;
-center_thickened_floor_thickness = 8.0;
-center_floor_overlap = 0.20; // Overlap into the floor to keep one connected body.
+center_thickened_floor_diameter = 44.0;
+center_thickened_floor_thickness = 3.6; // Material below the nut pocket.
 center_hole_diameter = 25.8;
 
 // Nut dimensions interpreted from the attached photograph. The 32.00 mm
 // measurement is treated as the nut's across-flats dimension.
 nut_across_flats = 32.0;
 nut_socket_clearance = 0.30; // Radial starting clearance on each flat.
-nut_socket_height = 5.0; // Exact height above the reinforced center surface.
-nut_socket_base_overlap = 0.20; // Overlap into the reinforced center.
+nut_socket_height = 5.0; // Pocket depth, ending flush with the inner cap floor.
 nut_socket_inner_across_flats = nut_across_flats + 2 * nut_socket_clearance;
 nut_socket_outer_diameter = center_thickened_floor_diameter;
 skirt_length = 32.0;
@@ -71,10 +69,8 @@ assert(body_overlap > 0 && body_overlap < flange_thickness,
        "The flange-to-skirt overlap must be positive and smaller than the flange thickness.");
 assert(center_thickened_floor_diameter > 0 &&
        center_thickened_floor_diameter < skirt_inner_diameter &&
-       center_thickened_floor_thickness >= max(cap_floor_thickness, flange_thickness),
-       "The thickened center must fit inside the skirt bore and be at least as thick as the floor.");
-assert(center_floor_overlap > 0 && center_floor_overlap < cap_floor_thickness,
-       "The center-floor overlap must be positive and smaller than the floor thickness.");
+       center_thickened_floor_thickness > 0 && nut_socket_height <= cap_floor_thickness,
+       "The center must fit inside the skirt and the socket must fit within the floor.");
 assert(center_hole_diameter > 0 &&
        center_hole_diameter < center_thickened_floor_diameter,
        "The center hole must fit inside the thickened center.");
@@ -82,8 +78,6 @@ assert(nut_across_flats > 0 && nut_socket_clearance >= 0,
        "The nut size must be positive and socket clearance must not be negative.");
 assert(nut_socket_height == 5.0,
        "The nut socket height must remain exactly 5 mm.");
-assert(nut_socket_base_overlap > 0 && nut_socket_base_overlap < center_thickened_floor_thickness,
-       "The nut socket base overlap must be positive and smaller than the reinforced center height.");
 assert(nut_socket_inner_across_flats > nut_across_flats,
        "The nut socket must be larger than the measured nut across-flats dimension.");
 assert(nut_socket_outer_diameter >= center_thickened_floor_diameter &&
@@ -103,8 +97,7 @@ assert(coupon_length > 0 && coupon_length <= skirt_length,
 // ------------------------------
 
 module cap_body() {
-    // The closed flange face is the recommended build-plate face. In use,
-    // turn the printed part over so the open skirt faces the pipe.
+    // Construction coordinates: the open skirt points toward positive Z.
     union() {
         difference() {
             union() {
@@ -122,10 +115,9 @@ module cap_body() {
                     h = skirt_length + flange_thickness + 0.2
                 );
 
-            // Through-hole in the center of the lid floor.
-            translate([0, 0, -0.1])
-                cylinder(d = center_hole_diameter,
-                         h = cap_floor_thickness + 0.2);
+            // The nut pocket opens flush at the inner floor surface.
+            translate([0, 0, cap_floor_thickness - nut_socket_height])
+                hex_prism(nut_socket_inner_across_flats, nut_socket_height + 0.2);
 
             exposed_edge_chamfers();
         }
@@ -133,42 +125,41 @@ module cap_body() {
         // Add the thicker central annulus with its own through-hole. The
         // lower overlap makes the annulus part of the floor instead of a
         // separate body.
-        translate([0, 0, cap_floor_thickness - center_floor_overlap])
+        translate([0, 0, cap_floor_thickness - nut_socket_height - center_thickened_floor_thickness])
             difference() {
                 cylinder(
                     d = center_thickened_floor_diameter,
-                    h = center_thickened_floor_thickness -
-                        cap_floor_thickness + center_floor_overlap
+                    h = center_thickened_floor_thickness + 0.2
                 );
-                cylinder(
-                    d = center_hole_diameter,
-                    h = center_thickened_floor_thickness -
-                        cap_floor_thickness + center_floor_overlap + 0.2
-                );
+                translate([0, 0, -0.1])
+                    cylinder(d = center_hole_diameter,
+                             h = center_thickened_floor_thickness + 0.4);
+                // Preserve the full pocket depth within the joining overlap.
+                translate([0, 0, center_thickened_floor_thickness])
+                    hex_prism(nut_socket_inner_across_flats, 0.3);
             }
+    }
+}
 
-        nut_socket();
+module print_orientation() {
+    // Put the open skirt rim on the build plate and the cap floor above it.
+    translate([0, 0, flange_thickness + skirt_length])
+        rotate([180, 0, 0]) children();
+}
+
+module xz_section() {
+    // Keep the positive-Y half so the cut plane at Y=0 exposes the complete
+    // center section through the pipe axis, reinforced center, and nut socket.
+    intersection() {
+        cap_body();
+        translate([-200, 0, -100])
+            cube([400, 200, 200]);
     }
 }
 
 module hex_prism(across_flats, height) {
     // For a regular hexagon, the circumcircle diameter is AF / cos(30 deg).
     cylinder(d = across_flats / cos(30), h = height, $fn = 6);
-}
-
-module nut_socket() {
-    // The socket is a solid circular boss with a hexagonal nut pocket rather
-    // than a thin hexagonal outline. Its top is exactly 5 mm above the top of
-    // the reinforced center. The small lower overlap prevents a coplanar seam.
-    socket_base_z = center_thickened_floor_thickness - nut_socket_base_overlap;
-    difference() {
-        translate([0, 0, socket_base_z])
-            cylinder(d = nut_socket_outer_diameter,
-                     h = nut_socket_height + nut_socket_base_overlap);
-        translate([0, 0, socket_base_z - 0.1])
-            hex_prism(nut_socket_inner_across_flats,
-                      nut_socket_height + nut_socket_base_overlap + 0.2);
-    }
 }
 
 module exposed_edge_chamfers() {
@@ -212,20 +203,14 @@ module fit_coupon() {
 module nut_socket_coupon() {
     // A quarter section tests the nut pocket and its support surface without
     // requiring a complete cap or a full-size reinforced center.
-    intersection() {
-        union() {
-            difference() {
-                cylinder(d = center_thickened_floor_diameter,
-                         h = center_thickened_floor_thickness);
-                cylinder(d = center_hole_diameter,
-                         h = center_thickened_floor_thickness + 0.2);
-            }
-            nut_socket();
+    translate([0, 0, center_thickened_floor_thickness])
+        intersection() {
+            cap_body();
+            translate([0, 0, -center_thickened_floor_thickness - 0.1])
+                cube([center_thickened_floor_diameter / 2 + 1,
+                      center_thickened_floor_diameter / 2 + 1,
+                      center_thickened_floor_thickness + cap_floor_thickness + 0.1]);
         }
-        cube([center_thickened_floor_diameter / 2 + 1,
-              center_thickened_floor_diameter / 2 + 1,
-              center_thickened_floor_thickness + nut_socket_height + 0.2]);
-    }
 }
 
 // ------------------------------
@@ -234,11 +219,13 @@ module nut_socket_coupon() {
 
 if (render_main) {
     if (part == "cap") {
-        cap_body();
+        print_orientation() cap_body();
     } else if (part == "fit_coupon") {
         fit_coupon();
     } else if (part == "nut_socket_coupon") {
         nut_socket_coupon();
+    } else if (part == "xz_section") {
+        print_orientation() xz_section();
     } else {
         assert(false, "Unknown part selector.");
     }

@@ -145,10 +145,12 @@ floor braces are removed. The result is one PETG body for a single-material
 print.
 
 Set `part` to `cap` for the complete cap or `fit_coupon` for a compact
-quarter-ring fit test. Print the cap with its closed flange face on the build
-plate, then turn it over for use. The intended orientation is support-free,
-subject to slicer inspection of the flange rim, skirt lip, center hole, and
-the transition into the thickened center annulus. Validate the 102.3 mm
+quarter-ring fit test. The complete cap is exported with the open skirt rim on
+the build plate, as requested. In this orientation the cap floor spans the
+large cavity and the flange projects outward at the top. They are unsupported
+without slicer-generated support; inspect the layer preview and add suitable
+support for the floor, flange and nut pocket while protecting fit surfaces.
+The socket coupon is exported in its own orientation. Validate the 102.3 mm
 starting bore on a coupon before printing the complete cap; adjust
 `pipe_clearance_radial` for the actual pipe surface, printer, material, and
 print orientation.
@@ -156,11 +158,17 @@ print orientation.
 The cap also includes a raised hexagonal nut socket on the reinforced center.
 The attached 32.00 mm measurement is interpreted as the nut's across-flats
 dimension. The default socket uses 0.30 mm radial clearance per flat, an
-inner across-flats dimension of 32.60 mm, and a 5.00 mm height above the
-reinforced center surface. The reinforced center diameter is 41.0 mm. The
+inner across-flats dimension of 32.60 mm, and a 5.00 mm deep pocket whose
+top is flush with the inner floor. The reinforced center diameter is 44.0 mm;
+the material beneath the nut pocket around the through-hole is 3.6 mm thick.
+The
 socket is a full-surface circular boss across this area with a hexagonal nut
 pocket, not a thin hexagonal outer contour. Set `part` to `nut_socket_coupon`
 to print a quarter-section fit test before printing the complete cap. Confirm
 that the metal nut seats fully, does not rotate unintentionally, and does not
 crack or split the PETG wall; adjust `nut_socket_clearance` only after a
 physical test with the actual nut and print profile.
+
+Set `part` to `xz_section` to export a half-model XZ cut through the center
+axis for inspection. The cut is a visual section only and is not intended as
+a printable part.
