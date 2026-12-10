@@ -138,28 +138,57 @@ print validation.
 
 `smoker_pipe_cap_over_pipe.scad` is a separate third design based on the latest
 cap geometry. It mounts over a pipe with a 101.5 mm outside diameter rather
-than inside the pipe. The default skirt inner diameter is 102.3 mm, using
-0.40 mm radial clearance as a starting value. The wall, floor, center hole,
+than inside the pipe. The skirt bore tapers from a nominal 102.3 mm at the
+open end to approximately 101.41 mm at the cone end. With an ideal 101.5 mm
+pipe this produces nominal first contact at 90% of the 32.0 mm skirt length,
+measured from the open rim. The wall, floor, center hole,
 and thickened center annulus remain parametric; the TPU seals and all radial
 floor braces are removed. The result is one PETG body for a single-material
 print.
 
 Set `part` to `cap` for the complete cap or `fit_coupon` for a compact
 quarter-ring fit test. The complete cap is exported with the open skirt rim on
-the build plate, as requested. In this orientation the cap floor spans the
-large cavity and the flange projects outward at the top. They are unsupported
-without slicer-generated support; inspect the layer preview and add suitable
-support for the floor, flange and nut pocket while protecting fit surfaces.
-The socket coupon is exported in its own orientation. Validate the 102.3 mm
-starting bore on a coupon before printing the complete cap; adjust
-`pipe_clearance_radial` for the actual pipe surface, printer, material, and
-print orientation.
+the build plate, as requested. The conical floor rises at approximately 50
+degrees from horizontal toward the center in print orientation. The outer
+flange has been removed. The cone is 8.0 mm thick vertically; the added
+material is on its outer face. The skirt-to-cone junction is filled across
+the wall thickness and the pipe bore is open. These slopes are intended to print
+without support, subject to slicer preview and physical validation. Add
+localized slicer support for the central reinforced area and nut pocket, as
+requested; keep support away from the pipe fit surface. Check all transitions
+and bridges in the layer preview before printing.
+With the default dimensions the cone rises approximately 41.9 mm toward the
+center and the overall print height is approximately 82.5 mm. The 8.0 mm cone
+thickness is measured vertically, not normal to the inclined surface. Existing
+dimensioned drawings of the flanged 5.0 mm version must not be used for this version.
+The socket coupon is exported in its own orientation. For the tapered pipe fit,
+set `part` to `taper_fit_coupon` and print the complete ring representing the
+last 12 mm of insertion nearest the cone. Try the wider end on the actual pipe
+and mark where it first makes contact; repeat around the circumference and
+check insertion force and distortion. The 90% contact point is a nominal CAD
+calculation, not a physical guarantee: pipe diameter, roundness, print shrinkage
+and layer accuracy can cause earlier, later or uneven contact. Adjust
+`pipe_clearance_radial` and `pipe_contact_fraction` after the test. The full
+cap and coupon are intended to print in PETG on the X2D with a 0.4 mm nozzle
+and 0.20 mm layers as a starting profile; inspect the first layer, taper, grip
+roots, cone junction and local support around the nut seat in the slicer.
+
+The outside of the straight skirt has 16 rounded, 6.0 mm diameter vertical
+grip beads. Their centers lie 0.25 mm beyond the nominal skirt radius, making
+their maximum nominal projection 3.25 mm and the overall grip diameter
+approximately 120.8 mm. The beads start on the build plate, continue to the
+outer cone bend, then follow the cone slope toward the center over a 10.0 mm
+radial run while tapering to a rounded tip. The grip-bead centerline follows the
+actual cone slope; the tapered outer surface differs slightly as it narrows.
+The beads do not intrude into the pipe bore. Inspect their first
+layer and junctions in the slicer, and check hand comfort and available space
+on the actual assembly. The plain pipe-fit coupon does not include grip beads.
 
 The cap also includes a raised hexagonal nut socket on the reinforced center.
 The attached 32.00 mm measurement is interpreted as the nut's across-flats
-dimension. The default socket uses 0.30 mm radial clearance per flat, an
-inner across-flats dimension of 32.60 mm, and a 5.00 mm deep pocket whose
-top is flush with the inner floor. The reinforced center diameter is 44.0 mm;
+dimension. The default socket uses 0.225 mm clearance per flat, an
+inner across-flats dimension of 32.45 mm, and a 5.00 mm deep pocket whose
+top is flush with the inner floor at the center. The reinforced center diameter is 44.0 mm;
 the material beneath the nut pocket around the through-hole is 3.6 mm thick.
 The
 socket is a full-surface circular boss across this area with a hexagonal nut
@@ -168,6 +197,19 @@ to print a quarter-section fit test before printing the complete cap. Confirm
 that the metal nut seats fully, does not rotate unintentionally, and does not
 crack or split the PETG wall; adjust `nut_socket_clearance` only after a
 physical test with the actual nut and print profile.
+
+The previous 32.60 mm across-flats pocket (0.30 mm clearance per flat) was
+reported loose in a physical test. The next trial reduces each flat by
+0.075 mm to 32.45 mm across flats. This tighter fit is not yet validated.
+
+Set `part` to `nut_socket_full_coupon` for a complete 44 mm-diameter test of
+the nut pocket and through-hole, cut from the current cap geometry. It prints
+with the flat annulus on the build plate and the pocket facing upward. Inspect
+the first layer, the bore and the pocket walls in the slicer preview; the coupon
+is intended to print without support in this orientation. Test the actual nut
+for insertion, rotation and cracking, then adjust `nut_socket_clearance` if
+needed. The pocket has a locally modeled 5.2 mm opening-to-seat height despite
+the 5.0 mm parameter; verify this with the intended hardware.
 
 Set `part` to `xz_section` to export a half-model XZ cut through the center
 axis for inspection. The cut is a visual section only and is not intended as
