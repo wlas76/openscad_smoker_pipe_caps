@@ -133,3 +133,22 @@ OpenSCAD render is not a physical fit, strength, or temperature validation.
 The first cap geometry is implemented in `smoker_pipe_cap.scad`. Physical fit,
 TPU/PETG interlock behavior, and long-term sealing performance still require
 print validation.
+
+## Third design: over-pipe single-material cap
+
+`smoker_pipe_cap_over_pipe.scad` is a separate third design based on the latest
+cap geometry. It mounts over a pipe with a 101.5 mm outside diameter rather
+than inside the pipe. The default skirt inner diameter is 102.3 mm, using
+0.40 mm radial clearance as a starting value. The wall, floor, center hole,
+and thickened center annulus remain parametric; the TPU seals and all radial
+floor braces are removed. The result is one PETG body for a single-material
+print.
+
+Set `part` to `cap` for the complete cap or `fit_coupon` for a compact
+quarter-ring fit test. Print the cap with its closed flange face on the build
+plate, then turn it over for use. The intended orientation is support-free,
+subject to slicer inspection of the flange rim, skirt lip, center hole, and
+the transition into the thickened center annulus. Validate the 102.3 mm
+starting bore on a coupon before printing the complete cap; adjust
+`pipe_clearance_radial` for the actual pipe surface, printer, material, and
+print orientation.
